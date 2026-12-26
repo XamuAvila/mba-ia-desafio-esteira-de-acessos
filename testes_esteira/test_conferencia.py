@@ -1,0 +1,41 @@
+"""Conferência do pedido extraído: o que o modelo devolve não passa sem estar na fala do RH."""
+
+import pytest
+
+from esteira.workflow.nos import conferir
+
+
+@pytest.mark.parametrize(
+    ("valor", "falas", "citado"),
+    [
+        ("Dados", ["É do time de Dados"], True),
+        ("Risco", ["Admissão no time de Risco"], True),
+        ("Dados", ["Admissão da Ana Souza, engenheira de dados plena"], False),
+        ("Dados", ["Admissão do Rodrigo Salles como analista de produto pleno"], False),
+        ("Plataforma", [], False),
+    ],
+)
+def test_time_precisa_ter_sido_dito(valor, falas, citado):
+    assert conferir.time_citado(valor, falas) is citado
+
+
+@pytest.mark.parametrize(
+    ("valor", "falas", "nivel"),
+    [
+        ("plena", ["engenheira de software plena"], "pleno"),
+        ("sênior", ["engenheiro de software sênior"], "senior"),
+        ("júnior", ["analista de produto júnior"], "junior"),
+        ("senior", ["engenheiro de software"], None),
+        ("estagiário", ["estagiário"], None),
+    ],
+)
+def test_nivel_precisa_ter_sido_dito(valor, falas, nivel):
+    assert conferir.nivel_citado(valor, falas) == nivel
+
+
+@pytest.mark.parametrize(
+    ("nome", "ok"),
+    [("Carla Mendes", True), ("Carla", False), ("Maria Inventada", False)],
+)
+def test_nome_completo_precisa_ter_sido_dito(nome, ok):
+    assert conferir.nome_citado(nome, ["Admissão da Carla Mendes"]) is ok
