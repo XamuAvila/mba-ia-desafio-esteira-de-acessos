@@ -6,7 +6,7 @@ from google.adk.workflow import START, JoinNode, Workflow, node
 from esteira.agente.pedido import criar_agente
 from esteira.conectores import CONECTORES
 from esteira.trilha.repositorio import Trilha
-from esteira.workflow.nos import aprovacao, concluir, conferir, interpretar, provisionar
+from esteira.workflow.nos import aprovacao, concluir, conferir, desligar, interpretar, provisionar
 
 
 def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
@@ -21,6 +21,10 @@ def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
     sensiveis = aprovacao.no_criar_sensiveis(trilha)
     juntar_admissao = JoinNode(name="juntar_admissao")
 
+    levantar = desligar.no_levantar(trilha)
+    revogar = tuple(desligar.no_revogar(sistema, trilha) for sistema in CONECTORES)
+    juntar_desligamento = JoinNode(name="juntar_desligamento")
+
     fim = node(concluir.concluir, name="concluir")
 
     return Workflow(
@@ -33,6 +37,7 @@ def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
                     "repetir": agente,
                     "perguntar": perguntar,
                     "admissao": politica,
+                    "desligamento": levantar,
                 },
             ),
             (perguntar, receber),
@@ -40,5 +45,8 @@ def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
             (politica, (*criar, pedir)),
             (pedir, sensiveis),
             ((*criar, sensiveis), juntar_admissao, fim),
+            # Desligamento.
+            (levantar, revogar),
+            (revogar, juntar_desligamento, fim),
         ],
     )
