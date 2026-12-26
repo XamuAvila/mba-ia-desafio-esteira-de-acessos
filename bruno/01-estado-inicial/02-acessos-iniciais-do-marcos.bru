@@ -1,0 +1,23 @@
+meta {
+  name: Acessos iniciais do Marcos
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=marcos.vieira@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Acessos iniciais do Marcos", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(true);
+    expect(e.times_github).to.deep.equal(["pagamentos"]);
+    expect(e.canais.map((c) => c.canal)).to.deep.equal(["avisos", "geral", "pagamentos"]);
+    expect(e.canais.every((c) => c.registros === 1)).to.equal(true);
+    expect(e.papeis_nuvem.map((p) => p.papel)).to.deep.equal(["deploy-homolog", "deploy-producao", "leitura-basica", "pagamentos-leitura"]);
+    expect(e.papeis_nuvem.every((p) => p.atribuicoes === 1)).to.equal(true);
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Acessos do Rodrigo
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=rodrigo.salles@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Acessos do Rodrigo", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(true);
+    expect(e.times_github).to.deep.equal(["dados"]);
+    expect(e.canais.map((c) => c.canal)).to.deep.equal(["avisos", "dados", "geral"]);
+    expect(e.canais.every((c) => c.registros === 1)).to.equal(true);
+    expect(e.papeis_nuvem.map((p) => p.papel)).to.deep.equal(["dados-leitura", "deploy-homolog", "leitura-basica"]);
+    expect(e.papeis_nuvem.every((p) => p.atribuicoes === 1)).to.equal(true);
+  });
+}

@@ -1,0 +1,30 @@
+meta {
+  name: Abre desligamento do Marcos
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Desligamento do Marcos Vieira, último dia 30/04."}
+}
+
+script:post-response {
+  bru.setVar("pedido", res.getBody().pedido_id);
+  bru.setVar("pendencia", res.getBody().pendencia ? res.getBody().pendencia.id : "");
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("situacao concluido", function () {
+    expect(res.getBody().situacao).to.equal("concluido");
+  });
+}

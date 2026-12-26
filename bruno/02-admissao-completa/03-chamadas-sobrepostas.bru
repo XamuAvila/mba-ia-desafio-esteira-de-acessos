@@ -1,0 +1,20 @@
+meta {
+  name: Chamadas sobrepostas
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{sistemas}}/admin/registro
+  body: none
+  auth: none
+}
+
+tests {
+  test("sistemas diferentes ao mesmo tempo", function () {
+    const r = res.getBody();
+    const sobrepostas = r.some((a) =>
+      r.some((b) => a.sistema !== b.sistema && a.inicio < b.fim && b.inicio < a.fim));
+    expect(sobrepostas).to.equal(true);
+  });
+}

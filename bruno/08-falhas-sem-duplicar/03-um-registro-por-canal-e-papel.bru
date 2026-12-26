@@ -1,0 +1,23 @@
+meta {
+  name: Um registro por canal e papel
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=renata.duarte@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Um registro por canal e papel", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(true);
+    expect(e.times_github).to.deep.equal(["pagamentos"]);
+    expect(e.canais.map((c) => c.canal)).to.deep.equal(["avisos", "geral", "pagamentos"]);
+    expect(e.canais.every((c) => c.registros === 1)).to.equal(true);
+    expect(e.papeis_nuvem.map((p) => p.papel)).to.deep.equal(["leitura-basica", "pagamentos-leitura"]);
+    expect(e.papeis_nuvem.every((p) => p.atribuicoes === 1)).to.equal(true);
+  });
+}

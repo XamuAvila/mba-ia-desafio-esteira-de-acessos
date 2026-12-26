@@ -1,0 +1,18 @@
+meta {
+  name: Registro sem efeito duplicado
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{sistemas}}/admin/registro
+  body: none
+  auth: none
+}
+
+tests {
+  test("nenhum efeito duplicado", function () {
+    const d = res.getBody().filter((c) => c.efeito === "duplicado");
+    expect(d).to.have.length(0);
+  });
+}

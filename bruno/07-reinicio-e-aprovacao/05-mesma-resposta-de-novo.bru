@@ -1,0 +1,21 @@
+meta {
+  name: Mesma resposta de novo
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{api}}/pedidos/{{pedido}}/respostas
+  body: json
+  auth: none
+}
+
+body:json {
+  {"pendencia_id": "{{pendencia_tiago}}", "resposta": {"aprovado": true}}
+}
+
+tests {
+  test("responde 409", function () {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

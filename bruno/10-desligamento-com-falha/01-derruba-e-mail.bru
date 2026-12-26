@@ -1,0 +1,21 @@
+meta {
+  name: Derruba e-mail
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{sistemas}}/admin/falhas
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email": {"modo": "indisponivel", "vezes": 2}}
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

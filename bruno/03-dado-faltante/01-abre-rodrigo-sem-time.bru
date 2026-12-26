@@ -1,0 +1,34 @@
+meta {
+  name: Abre Rodrigo sem time
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Admissão do Rodrigo Salles como analista de produto pleno, começa semana que vem."}
+}
+
+script:post-response {
+  bru.setVar("pedido", res.getBody().pedido_id);
+  bru.setVar("pendencia", res.getBody().pendencia ? res.getBody().pendencia.id : "");
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("situacao aguardando_resposta", function () {
+    expect(res.getBody().situacao).to.equal("aguardando_resposta");
+  });
+
+  test("pendencia dado_faltante", function () {
+    expect(res.getBody().pendencia.tipo).to.equal("dado_faltante");
+  });
+}

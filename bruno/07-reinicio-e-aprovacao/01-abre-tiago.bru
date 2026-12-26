@@ -1,0 +1,32 @@
+meta {
+  name: Abre Tiago
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {"texto": "Admissão do Tiago Prado, engenheiro de software sênior no time de Plataforma."}
+}
+
+script:post-response {
+  bru.setVar("pedido", res.getBody().pedido_id);
+  bru.setVar("pendencia", res.getBody().pendencia ? res.getBody().pendencia.id : "");
+  bru.setVar("tiago", res.getBody().pedido_id);
+  bru.setVar("pendencia_tiago", res.getBody().pendencia.id);
+}
+
+tests {
+  test("responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("situacao aguardando_resposta", function () {
+    expect(res.getBody().situacao).to.equal("aguardando_resposta");
+  });
+}

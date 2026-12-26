@@ -1,0 +1,30 @@
+meta {
+  name: Responde Dados
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/pedidos/{{pedido}}/respostas
+  body: json
+  auth: none
+}
+
+body:json {
+  {"pendencia_id": "{{pendencia}}", "resposta": {"texto": "É do time de Dados"}}
+}
+
+script:post-response {
+  bru.setVar("pedido", res.getBody().pedido_id);
+  bru.setVar("pendencia", res.getBody().pendencia ? res.getBody().pendencia.id : "");
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("situacao concluido", function () {
+    expect(res.getBody().situacao).to.equal("concluido");
+  });
+}

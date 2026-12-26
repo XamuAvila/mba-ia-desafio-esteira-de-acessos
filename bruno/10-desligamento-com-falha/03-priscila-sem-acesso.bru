@@ -1,0 +1,21 @@
+meta {
+  name: Priscila sem acesso
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=priscila.alencar@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Priscila sem acesso", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(false);
+    expect(e.times_github).to.have.length(0);
+    expect(e.canais).to.have.length(0);
+    expect(e.papeis_nuvem).to.have.length(0);
+  });
+}

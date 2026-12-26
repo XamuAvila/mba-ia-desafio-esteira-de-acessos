@@ -1,0 +1,27 @@
+meta {
+  name: Pendencia continua
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{api}}/pedidos/{{pedido}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("mesma pendencia", function () {
+    expect(res.getBody().pendencia.id).to.equal(bru.getVar("pendencia_tiago"));
+  });
+}
+
+docs {
+  No passo 7 do enunciado a API é parada com Ctrl+C e sobe de novo antes desta chamada.
+  Na execução manual, rode até a anterior, reinicie a API e siga daqui.
+  O reinício automatizado está em testes_esteira/test_fluxo.py.
+}

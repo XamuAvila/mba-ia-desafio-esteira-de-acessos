@@ -1,0 +1,23 @@
+meta {
+  name: Acessos completos do Tiago
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=tiago.prado@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Acessos completos do Tiago", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(true);
+    expect(e.times_github).to.deep.equal(["infraestrutura", "plataforma"]);
+    expect(e.canais.map((c) => c.canal)).to.deep.equal(["avisos", "geral", "plataforma"]);
+    expect(e.canais.every((c) => c.registros === 1)).to.equal(true);
+    expect(e.papeis_nuvem.map((p) => p.papel)).to.deep.equal(["deploy-homolog", "deploy-producao", "infra-leitura", "leitura-basica"]);
+    expect(e.papeis_nuvem.every((p) => p.atribuicoes === 1)).to.equal(true);
+  });
+}

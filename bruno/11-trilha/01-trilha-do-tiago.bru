@@ -1,0 +1,28 @@
+meta {
+  name: Trilha do Tiago
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{api}}/pedidos/{{tiago}}/trilha
+  body: none
+  auth: none
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("pedido, decisao e chamadas", function () {
+    const etapas = res.getBody().map((i) => i.etapa);
+    for (const etapa of ["pedido_estruturado", "decisao_gestor", "chamada_sistema"]) {
+      expect(etapas).to.include(etapa);
+    }
+  });
+}
+
+docs {
+  Passo 11. O passo 12 é conferência do repositório: ./checar.sh
+}

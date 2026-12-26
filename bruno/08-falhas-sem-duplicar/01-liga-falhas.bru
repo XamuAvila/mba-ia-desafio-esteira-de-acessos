@@ -1,0 +1,21 @@
+meta {
+  name: Liga falhas
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{sistemas}}/admin/falhas
+  body: json
+  auth: none
+}
+
+body:json {
+  {"chat": {"modo": "indisponivel", "vezes": 3}, "nuvem": {"modo": "grava_e_falha", "vezes": 1}}
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

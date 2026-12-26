@@ -1,0 +1,23 @@
+meta {
+  name: Sem os sensiveis
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{sistemas}}/admin/estado?email=beatriz.nunes@nimbus.dev
+  body: none
+  auth: none
+}
+
+tests {
+  test("Sem os sensiveis", function () {
+    const e = res.getBody();
+    expect(e.email).to.equal(true);
+    expect(e.times_github).to.deep.equal(["plataforma"]);
+    expect(e.canais.map((c) => c.canal)).to.deep.equal(["avisos", "geral", "plataforma"]);
+    expect(e.canais.every((c) => c.registros === 1)).to.equal(true);
+    expect(e.papeis_nuvem.map((p) => p.papel)).to.deep.equal(["deploy-homolog", "infra-leitura", "leitura-basica"]);
+    expect(e.papeis_nuvem.every((p) => p.atribuicoes === 1)).to.equal(true);
+  });
+}
