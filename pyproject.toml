@@ -52,3 +52,50 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "TID", "ASYNC", "RUF"]
 # As frases do fluxo do avaliador ficam literais.
 "testes_esteira/*" = ["E501"]
 
+[tool.importlinter]
+root_packages = ["esteira", "nimbus"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "a solução não importa nimbus"
+type = "forbidden"
+source_modules = ["esteira"]
+forbidden_modules = ["nimbus"]
+
+[[tool.importlinter.contracts]]
+name = "a política é pura: não conhece agente, conectores, rede nem framework"
+type = "forbidden"
+source_modules = ["esteira.politica"]
+forbidden_modules = [
+    "esteira.agente",
+    "esteira.api",
+    "esteira.conectores",
+    "esteira.diretorio",
+    "esteira.trilha",
+    "esteira.workflow",
+    "fastapi",
+    "google",
+    "httpx",
+    "mcp",
+]
+
+[[tool.importlinter.contracts]]
+name = "o agente não importa conectores"
+type = "forbidden"
+source_modules = ["esteira.agente"]
+forbidden_modules = ["esteira.conectores"]
+
+[[tool.importlinter.contracts]]
+name = "só o cliente MCP fala com o diretório"
+type = "forbidden"
+source_modules = [
+    "esteira.agente",
+    "esteira.api",
+    "esteira.conectores",
+    "esteira.config",
+    "esteira.politica",
+    "esteira.trilha",
+    "esteira.workflow",
+]
+forbidden_modules = ["mcp"]
+allow_indirect_imports = true
