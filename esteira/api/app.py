@@ -3,21 +3,42 @@
 import logging
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from google.adk.models.base_llm import BaseLlm
+from pydantic import ValidationError
 
 from esteira import config
 from esteira.agente.pedido import modelo_gemini
 from esteira.api import modelos
-from esteira.api.servico import Esteira
+from esteira.api.servico import Esteira, pendencia_aberta
 
 
 def criar_app(esteira: Esteira) -> FastAPI:
     app = FastAPI(title="Esteira de acessos da Nimbus")
 
+    async def sessao_ou_404(pedido_id: str):
+        sessao = await esteira.sessao(pedido_id)
+        if sessao is None:
+            raise HTTPException(404, "pedido não encontrado")
+        return sessao
+
     @app.post("/pedidos", status_code=201)
     async def abrir(corpo: modelos.NovoPedido) -> modelos.Pedido:
         return await esteira.abrir(corpo.texto)
+
+    @app.post("/pedidos/{pedido_id}/respostas")
+    async def responder(pedido_id: str, corpo: modelos.Resposta) -> modelos.Pedido:
+        await sessao_ou_404(pedido_id)
+        # A trava impede que a mesma resposta, enviada duas vezes juntas, passe duas vezes.
+        async with esteira.travas[pedido_id]:
+            pendencia = pendencia_aberta(await sessao_ou_404(pedido_id))
+            if pendencia is None or pendencia["id"] != corpo.pendencia_id:
+                raise HTTPException(409, "não existe pendência com esse id neste pedido")
+            try:
+                resposta = modelos.FORMATO_DA_RESPOSTA[pendencia["tipo"]](**corpo.resposta)
+            except ValidationError as erro:
+                raise HTTPException(422, erro.errors(include_url=False)) from erro
+            return await esteira.responder(pedido_id, corpo.pendencia_id, resposta.model_dump())
 
     return app
 
