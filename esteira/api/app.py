@@ -44,6 +44,11 @@ def criar_app(esteira: Esteira) -> FastAPI:
     async def consultar(pedido_id: str) -> modelos.Pedido:
         return montar_pedido(await sessao_ou_404(pedido_id))
 
+    @app.get("/pedidos/{pedido_id}/trilha")
+    async def trilha(pedido_id: str) -> list[dict]:
+        await sessao_ou_404(pedido_id)
+        return esteira.trilha.listar(pedido_id)
+
     return app
 
 
