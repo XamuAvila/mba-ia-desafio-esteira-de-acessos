@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from esteira import config
 from esteira.agente.pedido import modelo_gemini
 from esteira.api import modelos
-from esteira.api.servico import Esteira, pendencia_aberta
+from esteira.api.servico import Esteira, montar_pedido, pendencia_aberta
 
 
 def criar_app(esteira: Esteira) -> FastAPI:
@@ -39,6 +39,10 @@ def criar_app(esteira: Esteira) -> FastAPI:
             except ValidationError as erro:
                 raise HTTPException(422, erro.errors(include_url=False)) from erro
             return await esteira.responder(pedido_id, corpo.pendencia_id, resposta.model_dump())
+
+    @app.get("/pedidos/{pedido_id}")
+    async def consultar(pedido_id: str) -> modelos.Pedido:
+        return montar_pedido(await sessao_ou_404(pedido_id))
 
     return app
 
