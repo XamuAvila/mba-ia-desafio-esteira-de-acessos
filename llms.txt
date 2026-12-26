@@ -1,0 +1,11 @@
+# Esteira de acessos da Nimbus
+
+> API em FastAPI com um agente ADK que lê o pedido do RH e um workflow que aplica a política
+> em código, provisiona quatro sistemas em paralelo e espera o gestor para o que é sensível.
+
+## Documentos
+
+- [README](README.md): arquitetura, garantias (com arquivo e trecho) e como rodar
+- [ADR-001, estrutura de pastas](docs/adrs/ADR-001-estrutura-de-pastas.md)
+- [ADR-002, verificações determinísticas](docs/adrs/ADR-002-verificacoes-deterministicas.md)
+- [Guia de verificação](agent_docs/verificacao.md)
