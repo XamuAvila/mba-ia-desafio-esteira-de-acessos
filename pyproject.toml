@@ -35,3 +35,19 @@ module-root = ""
 [tool.pytest.ini_options]
 testpaths = ["testes"]
 
+[tool.ruff]
+line-length = 100
+extend-exclude = ["nimbus", "testes", "dados"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "TID", "ASYNC", "RUF"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"nimbus".msg = "o pacote nimbus é o mundo externo: a solução não importa nada dele"
+"mcp".msg = "só esteira.diretorio fala MCP"
+
+[tool.ruff.lint.per-file-ignores]
+"esteira/diretorio/cliente.py" = ["TID251"]
+# As frases do fluxo do avaliador ficam literais.
+"testes_esteira/*" = ["E501"]
+
