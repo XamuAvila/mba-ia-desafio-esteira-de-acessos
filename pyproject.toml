@@ -31,9 +31,10 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+module-name = ["nimbus", "esteira"]
 
 [tool.pytest.ini_options]
-testpaths = ["testes"]
+testpaths = ["testes", "testes_esteira"]
 
 [tool.ruff]
 line-length = 100
