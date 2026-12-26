@@ -39,3 +39,16 @@ def test_nivel_precisa_ter_sido_dito(valor, falas, nivel):
 )
 def test_nome_completo_precisa_ter_sido_dito(nome, ok):
     assert conferir.nome_citado(nome, ["Admissão da Carla Mendes"]) is ok
+
+
+@pytest.mark.parametrize("valor", ["Risco", "time de Risco", "Time do Risco", "equipe de Risco"])
+def test_time_com_palavras_sobrando(valor):
+    assert conferir.nome_do_time(valor) == "Risco"
+
+
+@pytest.mark.parametrize(
+    "valor",
+    ["engenheiro de software", "Engenheira de Software Plena", "engenheiro de software sênior"],
+)
+def test_cargo_com_genero_ou_nivel(valor):
+    assert conferir.cargo_sem_nivel(valor) == "engenheiro de software"

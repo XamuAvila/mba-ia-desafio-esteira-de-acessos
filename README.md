@@ -60,7 +60,7 @@ ferramenta. O agente copia o que o RH escreveu; quem valida é o código.
 - A saída de um agente não chega ao plugin como saída de nó. Por isso o agente usa `output_key`
   e o plugin lê o `state_delta` dos eventos.
 - Um nó que espera resposta humana pausa só o próprio ramo; na retomada, os nós concluídos são
-  refeitos a partir dos eventos, sem executar de novo.
+  reconstruídos a partir dos eventos, sem executar de novo.
 - A contagem de tentativas do `RetryConfig` não é persistida entre retomadas, e o ADK registra
   um traceback no log a cada tentativa que falha, mesmo quando a seguinte dá certo.
 - Se um sistema continuar fora depois de todas as tentativas (cerca de um minuto), ou se o
@@ -92,8 +92,8 @@ precisam ter sido ditos pelo RH: um valor que o modelo deduziu (time "Dados" a p
 Arquivo: `esteira/workflow/nos/conferir.py`
 
 ```python
-    nome = extraido.pessoa
-    if not extraido.time or not time_citado(extraido.time, falas):
+    dito = nome_do_time(extraido.time or "")
+    if not dito or not time_citado(dito, falas):
         raise Faltando(f"Qual é o time de {nome}?")
 ```
 

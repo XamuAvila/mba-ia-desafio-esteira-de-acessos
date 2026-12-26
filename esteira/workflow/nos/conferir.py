@@ -25,6 +25,16 @@ def _dito(palavra: str, falas: list[str]) -> bool:
     return re.search(rf"\b{re.escape(palavra)}\b", acessos.normalizar(" ".join(falas))) is not None
 
 
+def nome_do_time(valor: str) -> str:
+    return re.sub(r"^\s*(time|equipe)\s+(d[eoa]\s+)?", "", valor, flags=re.IGNORECASE).strip()
+
+
+def cargo_sem_nivel(valor: str) -> str:
+    formas = {acessos.normalizar(f) for nivel in NIVEIS.values() for f in nivel}
+    palavras = acessos.normalizar(valor).replace("engenheira", "engenheiro").split()
+    return " ".join(p for p in palavras if p not in formas)
+
+
 def time_citado(valor: str, falas: list[str]) -> bool:
     # "engenheira de dados" nomeia o cargo, não o time.
     sem_cargos = [re.sub(CARGO_COM_AREA, " ", acessos.normalizar(fala)) for fala in falas]
@@ -65,18 +75,19 @@ async def _desligamento(extraido: PedidoExtraido) -> dict:
 
 async def _admissao(extraido: PedidoExtraido, falas: list[str]) -> dict:
     nome = extraido.pessoa
-    if not extraido.time or not time_citado(extraido.time, falas):
+    dito = nome_do_time(extraido.time or "")
+    if not dito or not time_citado(dito, falas):
         raise Faltando(f"Qual é o time de {nome}?")
-    time = await cliente.consultar("consultar_time", nome_ou_id=extraido.time)
+    time = await cliente.consultar("consultar_time", nome_ou_id=dito)
     if not time["encontrado"]:
         nomes = ", ".join(t["nome"] for t in (await cliente.consultar("listar_times"))["times"])
         raise Faltando(
-            f"O time {extraido.time} não existe no diretório. Os times são: {nomes}."
+            f"O time {dito} não existe no diretório. Os times são: {nomes}."
             f" Qual é o time de {nome}?"
         )
 
     catalogo = await cliente.consultar("listar_cargos")
-    pedido = acessos.normalizar(extraido.cargo or "").replace("engenheira", "engenheiro")
+    pedido = cargo_sem_nivel(extraido.cargo or "")
     cargo = next(
         (c["id"] for c in catalogo["cargos"] if pedido in (c["id"], acessos.normalizar(c["nome"]))),
         None,
