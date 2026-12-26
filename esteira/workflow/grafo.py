@@ -6,7 +6,7 @@ from google.adk.workflow import START, JoinNode, Workflow, node
 from esteira.agente.pedido import criar_agente
 from esteira.conectores import CONECTORES
 from esteira.trilha.repositorio import Trilha
-from esteira.workflow.nos import concluir, conferir, interpretar, provisionar
+from esteira.workflow.nos import aprovacao, concluir, conferir, interpretar, provisionar
 
 
 def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
@@ -17,6 +17,8 @@ def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
 
     politica = node(provisionar.aplicar_politica, name="aplicar_politica")
     criar = tuple(provisionar.no_criar(sistema, trilha) for sistema in CONECTORES)
+    pedir = node(aprovacao.pedir_aprovacao, name="pedir_aprovacao")
+    sensiveis = aprovacao.no_criar_sensiveis(trilha)
     juntar_admissao = JoinNode(name="juntar_admissao")
 
     fim = node(concluir.concluir, name="concluir")
@@ -34,8 +36,9 @@ def criar_workflow(modelo: BaseLlm, trilha: Trilha) -> Workflow:
                 },
             ),
             (perguntar, receber),
-            # Admissão: os quatro sistemas saem juntos.
-            (politica, criar),
-            (criar, juntar_admissao, fim),
+            # Admissão: os quatro sistemas e o pedido de aprovação saem juntos.
+            (politica, (*criar, pedir)),
+            (pedir, sensiveis),
+            ((*criar, sensiveis), juntar_admissao, fim),
         ],
     )
