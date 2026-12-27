@@ -15,6 +15,7 @@ from google.adk.workflow import RetryConfig
 from google.genai import types
 
 from esteira import config
+from esteira.api.app import criar_app
 from esteira.api.servico import Esteira
 from esteira.conectores.http import FalhaTransitoria
 from esteira.workflow.nos import provisionar
@@ -349,3 +350,18 @@ def test_sistema_fora_alem_das_tentativas_termina_como_falhou(amb, tmp_path, mon
     assert pedido.situacao == "falhou", pedido
     assert pedido.pendencia is None
     assert "falha" in [i["etapa"] for i in esteira.trilha.listar(pedido.pedido_id)]
+
+
+def test_consulta_espera_a_resposta_em_processamento(amb, tmp_path):
+    async def cenario():
+        esteira = Esteira(ModeloDuble(), tmp_path)
+        aberto = await esteira.abrir("Admissão do Ivo Teles, analista de produto pleno.")
+        transporte = httpx.ASGITransport(app=criar_app(esteira))
+        async with httpx.AsyncClient(transport=transporte, base_url="http://api") as api:
+            async with esteira.travas[aberto.pedido_id]:
+                consulta = asyncio.create_task(api.get(f"/pedidos/{aberto.pedido_id}"))
+                prontas, _ = await asyncio.wait({consulta}, timeout=0.5)
+                assert not prontas, consulta.result().json()
+            return (await consulta).json()
+
+    assert asyncio.run(cenario())["situacao"] == "aguardando_resposta"
