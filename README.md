@@ -85,7 +85,7 @@ async def aplicar_politica(ctx):
 ```
 
 O nó recebe só `time` e `nivel`, ids que já passaram pelo diretório. O modelo não vê a política
-e não tem como acrescentar nem remover acesso. Como time e nível mudam o resultado, eles também
+e não tem como acrescentar nem remover acesso. Time, cargo e nível também
 precisam ter sido ditos pelo RH: um valor que o modelo deduziu (time "Dados" a partir de
 "engenheira de dados", por exemplo) vira pergunta.
 
@@ -224,7 +224,7 @@ cp .env.example .env
 | Variável | Para que serve |
 | --- | --- |
 | `GOOGLE_API_KEY` | chave do Google AI Studio (obrigatória) |
-| `MODELO_AGENTE` | modelo do agente; padrão `gemini-3.5-flash` |
+| `MODELO_AGENTE` | modelo do agente; padrão `gemini-3.8-flash` |
 | `ESTEIRA_PORTA` | porta da API; padrão `8000` |
 
 No plano gratuito o limite é diário e por modelo: trocar `MODELO_AGENTE` permite desenvolver com

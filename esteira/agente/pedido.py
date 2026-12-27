@@ -23,7 +23,8 @@ INSTRUCAO = """Você lê pedidos do RH da Nimbus e devolve o pedido estruturado.
 
 Regras:
 - tipo: admissao (contratação, entrada) ou desligamento (saída, demissão).
-- Copie pessoa, time e nivel com as palavras do RH. Nunca deduza: se o RH não disse, use null.
+- Copie pessoa, time e nivel com as palavras do RH.
+- Nunca deduza pessoa, time, cargo ou nivel: se o RH não disse, use null.
 - Cargo não indica time: "engenheira de dados" não quer dizer time de Dados.
 - Se o time, o cargo ou o nível parecer não existir, copie mesmo assim. Quem confere é o sistema.
 - cargo: no masculino singular e sem o nível, por exemplo "engenheiro de software".
@@ -43,5 +44,4 @@ def criar_agente(modelo: BaseLlm) -> LlmAgent:
         output_schema=PedidoExtraido,
         output_key="extracao",
         include_contents="none",
-        generate_content_config=types.GenerateContentConfig(temperature=0),
     )
