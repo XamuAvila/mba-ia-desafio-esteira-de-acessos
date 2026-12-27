@@ -52,3 +52,17 @@ def test_time_com_palavras_sobrando(valor):
 )
 def test_cargo_com_genero_ou_nivel(valor):
     assert conferir.cargo_sem_nivel(valor) == "engenheiro de software"
+
+
+@pytest.mark.parametrize(
+    ("cargo", "falas", "citado"),
+    [
+        ("engenheiro de software", ["engenheira de software plena no time de Risco"], True),
+        ("engenheiro de software", ["vem para a engenharia de software"], True),
+        ("analista de produto", ["Admissão da Nina Costa", "Analista de Produto"], True),
+        ("analista de produto", ["Admissão da Nina Costa, júnior no time de Risco"], False),
+        ("engenheiro de dados", ["engenheiro de software"], False),
+    ],
+)
+def test_cargo_precisa_ter_sido_dito(cargo, falas, citado):
+    assert conferir.cargo_citado(cargo, falas) is citado

@@ -1,7 +1,7 @@
 """Confere em código o que o agente extraiu, com o diretório pelo MCP.
 
-Time e nível definem os acessos, então precisam existir no diretório e ter sido
-ditos pelo RH: um valor que o modelo deduziu vira pergunta, não acesso.
+Time, cargo e nível precisam existir no diretório e ter sido ditos pelo RH:
+um valor que o modelo deduziu vira pergunta, não acesso.
 """
 
 import re
@@ -33,6 +33,13 @@ def cargo_sem_nivel(valor: str) -> str:
     formas = {acessos.normalizar(f) for nivel in NIVEIS.values() for f in nivel}
     palavras = acessos.normalizar(valor).replace("engenheira", "engenheiro").split()
     return " ".join(p for p in palavras if p not in formas)
+
+
+def cargo_citado(cargo: str, falas: list[str]) -> bool:
+    """Compara o começo das palavras: "engenheira" e "engenharia" valem por "engenheiro"."""
+    texto = acessos.normalizar(" ".join(falas))
+    radicais = [palavra[:5] for palavra in cargo.split() if len(palavra) > 2]
+    return all(re.search(rf"\b{re.escape(radical)}", texto) for radical in radicais)
 
 
 def time_citado(valor: str, falas: list[str]) -> bool:
@@ -92,7 +99,7 @@ async def _admissao(extraido: PedidoExtraido, falas: list[str]) -> dict:
         (c["id"] for c in catalogo["cargos"] if pedido in (c["id"], acessos.normalizar(c["nome"]))),
         None,
     )
-    if cargo is None:
+    if cargo is None or not cargo_citado(pedido, falas):
         nomes = ", ".join(c["nome"] for c in catalogo["cargos"])
         raise Faltando(f"Qual é o cargo de {nome}? Os cargos são: {nomes}.")
 
